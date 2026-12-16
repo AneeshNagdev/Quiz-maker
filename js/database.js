@@ -211,7 +211,7 @@ function loadUserQuizzes() {
 function loadQuizFromCloud(jsonString) {
     try {
         const data = JSON.parse(jsonString);
-        state.originalData = data;
+        state.originalData = typeof resetQuizQuestions === 'function' ? resetQuizQuestions(data) : JSON.parse(JSON.stringify(data));
         
         // Since we already shuffled and processed it when they originally played it,
         // we can just load it straight in to preserve their exact layout and answers.

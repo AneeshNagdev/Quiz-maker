@@ -102,6 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if(elements.nextBtn) elements.nextBtn.addEventListener('click', handleNextQuestion);
     if(elements.prevBtn) elements.prevBtn.addEventListener('click', handlePrevQuestion);
     if(elements.restartBtn) elements.restartBtn.addEventListener('click', restartQuiz);
+    if(elements.quizRestartBtn) elements.quizRestartBtn.addEventListener('click', restartQuiz);
     if(elements.reviewBtn) elements.reviewBtn.addEventListener('click', reviewQuiz);
     if(elements.highlightToggle) elements.highlightToggle.addEventListener('click', toggleHighlightMode);
     

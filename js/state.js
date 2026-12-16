@@ -26,6 +26,7 @@ const elements = {
     finalScoreTotal: document.getElementById('final-score-total'),
     resultsMessage: document.getElementById('results-message'),
     restartBtn: document.getElementById('restart-btn'),
+    quizRestartBtn: document.getElementById('quiz-restart-btn'),
     uploadAnotherBtn: document.getElementById('upload-another-btn'),
     themeToggle: document.getElementById('theme-toggle'),
     moonIcon: document.getElementById('moon-icon'),

@@ -7,13 +7,29 @@ function reviewQuiz() {
     renderQuestion();
 }
 
+function resetQuizQuestions(data) {
+    const cleanData = JSON.parse(JSON.stringify(data));
+    cleanData.forEach(q => {
+        delete q.userAnswer;
+        delete q.isCorrect;
+        delete q.questionHtml;
+        delete q.explanationHtml;
+        if (Array.isArray(q.options)) {
+            q.options = q.options.map(opt => [opt[0], opt[1]]);
+        }
+    });
+    return cleanData;
+}
+
 function initQuiz(data) {
-    state.quizData = processAndShuffleQuizData(data, state.randomize);
+    state.quizData = processAndShuffleQuizData(resetQuizQuestions(data), state.randomize);
     state.currentQuestionIndex = 0;
     state.score = 0;
+    state.hasAnswered = false;
     state.isReviewMode = false;
     
     elements.questionGrid.innerHTML = '';
+    elements.questionGrid.scrollTop = 0;
     state.quizData.forEach((_, index) => {
         const btn = document.createElement('button');
         btn.className = 'nav-btn';
@@ -243,5 +259,7 @@ function showResults() {
 }
 
 function restartQuiz() {
-    initQuiz(state.originalData);
+    if (!state.originalData || state.originalData.length === 0) return;
+    state.hasSaved = false;
+    initQuiz(resetQuizQuestions(state.originalData));
 }
