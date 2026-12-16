@@ -257,6 +257,7 @@ function loadQuizFromCloud(jsonString, docId = null, quizMeta = null) {
         state.currentQuestionIndex = 0;
         state.score = data.filter(q => q.isCorrect).length;
         state.isReviewMode = false;
+        state.isRetryIncorrect = false;
         state.hasSaved = true;
         state.currentCloudQuizId = docId;
         state.currentCloudQuizName = quizMeta && quizMeta.name ? quizMeta.name : null;

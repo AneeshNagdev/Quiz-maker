@@ -21,12 +21,13 @@ function resetQuizQuestions(data) {
     return cleanData;
 }
 
-function initQuiz(data) {
+function initQuiz(data, options = {}) {
     state.quizData = processAndShuffleQuizData(resetQuizQuestions(data), state.randomize);
     state.currentQuestionIndex = 0;
     state.score = 0;
     state.hasAnswered = false;
     state.isReviewMode = false;
+    state.isRetryIncorrect = !!options.isRetryIncorrect;
     state.attemptCountedForRun = false;
     
     elements.questionGrid.innerHTML = '';
@@ -239,12 +240,21 @@ function showResults() {
     switchView('results');
     elements.scoreContainer.classList.add('hidden');
 
-    if (!state.attemptCountedForRun) {
+    if (!state.isRetryIncorrect && !state.attemptCountedForRun) {
         state.attempts = (state.attempts || 0) + 1;
         state.attemptCountedForRun = true;
     }
     if (elements.attemptsCountVal) {
         elements.attemptsCountVal.textContent = state.attempts;
+    }
+
+    const incorrectCount = state.quizData.filter(q => q.userAnswer && !q.isCorrect).length;
+    if (elements.retryIncorrectBtn) {
+        elements.retryIncorrectBtn.classList.toggle('hidden', incorrectCount === 0);
+        elements.retryIncorrectBtn.textContent = incorrectCount > 0 ? `Retry Incorrect (${incorrectCount})` : 'Retry Incorrect';
+    }
+    if (elements.saveCloudBtn) {
+        elements.saveCloudBtn.classList.toggle('hidden', state.isRetryIncorrect);
     }
     
     const total = state.quizData.length;
@@ -265,6 +275,13 @@ function showResults() {
     } else {
         elements.resultsMessage.textContent = "Good try! Keep practicing.";
     }
+}
+
+function retryIncorrectQuiz() {
+    const incorrectQuestions = state.quizData.filter(q => q.userAnswer && !q.isCorrect);
+    if (incorrectQuestions.length === 0) return;
+    state.hasSaved = true;
+    initQuiz(resetQuizQuestions(incorrectQuestions), { isRetryIncorrect: true });
 }
 
 function restartQuiz() {

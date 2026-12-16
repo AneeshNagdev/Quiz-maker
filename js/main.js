@@ -73,6 +73,7 @@ function executeNewQuizReset() {
     state.currentQuestionIndex = 0;
     state.score = 0;
     state.hasSaved = false;
+    state.isRetryIncorrect = false;
     state.attempts = 0;
     state.attemptCountedForRun = false;
     state.currentCloudQuizId = null;
@@ -114,6 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if(elements.nextBtn) elements.nextBtn.addEventListener('click', handleNextQuestion);
     if(elements.prevBtn) elements.prevBtn.addEventListener('click', handlePrevQuestion);
     if(elements.restartBtn) elements.restartBtn.addEventListener('click', restartQuiz);
+    if(elements.retryIncorrectBtn) elements.retryIncorrectBtn.addEventListener('click', retryIncorrectQuiz);
     if(elements.quizRestartBtn) elements.quizRestartBtn.addEventListener('click', restartQuiz);
     if(elements.reviewBtn) elements.reviewBtn.addEventListener('click', reviewQuiz);
     if(elements.highlightToggle) elements.highlightToggle.addEventListener('click', toggleHighlightMode);
