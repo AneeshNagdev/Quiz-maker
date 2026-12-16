@@ -1,21 +1,81 @@
 // Parser and Data Processing logic
+function parseAnswerKeyLine(line) {
+    let cleaned = line.trim();
+    cleaned = cleaned.replace(/^(?:Answer\s*Key|Answers|Key)\s*[:\-–—]?\s*/i, '').trim();
+    cleaned = cleaned.replace(/[\s,;]+$/, '');
+    if (!cleaned) return null;
+
+    const fullLineRegex = /^(?:\d+\s*[\.\:\-\–\—\)]?\s*\(?[a-h]\)?(?:\s*[,;]\s*|\s+|$))+$/i;
+    if (!fullLineRegex.test(cleaned)) return null;
+
+    const pairs = [];
+    const entryRegex = /(\d+)\s*[\.\:\-\–\—\)]?\s*\(?([a-h])\)?/gi;
+    let match;
+    while ((match = entryRegex.exec(cleaned)) !== null) {
+        pairs.push({
+            questionNumber: parseInt(match[1], 10),
+            answer: match[2].toUpperCase()
+        });
+    }
+    return pairs.length > 0 ? pairs : null;
+}
+
+function extractTrailingAnswerKey(lines) {
+    const answerKey = {};
+    let endIdx = lines.length;
+    const collected = [];
+
+    while (endIdx > 0) {
+        const pairs = parseAnswerKeyLine(lines[endIdx - 1]);
+        if (pairs) {
+            collected.unshift(...pairs);
+            endIdx--;
+        } else {
+            break;
+        }
+    }
+
+    if (collected.length === 0 || endIdx === 0) {
+        return { questionLines: lines, answerKey };
+    }
+
+    if (endIdx > 0 && /^(?:Answer\s*Key|Answers|Key)\s*[:\-–—]?\s*$/i.test(lines[endIdx - 1])) {
+        endIdx--;
+    }
+
+    collected.forEach(item => {
+        answerKey[item.questionNumber] = item.answer;
+    });
+
+    return {
+        questionLines: lines.slice(0, endIdx),
+        answerKey
+    };
+}
+
 function parseRawTextToJSON(rawText) {
-    const lines = rawText.split('\n').map(l => l.trim()).filter(l => l);
+    const rawLines = rawText.split('\n').map(l => l.trim()).filter(l => l);
+    const { questionLines: lines, answerKey } = extractTrailingAnswerKey(rawLines);
     const data = [];
     let currentBlock = null;
 
     // Improved Regexes
-    const questionHeaderRegex = /^(?:Question|Q|Ques)?\s*\d+[\.\:\-\)]?\s*/i;
+    const questionHeaderRegex = /^(?:Question|Q|Ques)?\s*(\d+)[\.\:\-\)]?\s*/i;
     const optionRegex = /^(?:\()?([a-h1-8])[\.\)](?:\s+|$)/i;
     const answerRegex = /^(?:Correct\s+)?(?:Answer|Ans|Option|Correct)[\:\-]?\s*(?:\()?([a-h1-8])(?:\))?/i;
 
     for (let i = 0; i < lines.length; i++) {
         let line = lines[i];
         let isNewQuestion = false;
+        let parsedQuestionNumber = null;
 
         if (questionHeaderRegex.test(line)) {
             if (!currentBlock || currentBlock.options.length >= 2) {
                 isNewQuestion = true;
+                const headerMatch = line.match(questionHeaderRegex);
+                if (headerMatch && headerMatch[1]) {
+                    parsedQuestionNumber = parseInt(headerMatch[1], 10);
+                }
             }
         } else if (currentBlock && currentBlock.options.length >= 2) {
             if (!optionRegex.test(line) && !answerRegex.test(line) && line.endsWith('?')) {
@@ -32,6 +92,7 @@ function parseRawTextToJSON(rawText) {
             }
             let qText = line.replace(questionHeaderRegex, '').trim();
             currentBlock = {
+                questionNumber: parsedQuestionNumber,
                 question: qText ? [qText] : [],
                 options: [],
                 answer: null,
@@ -134,6 +195,11 @@ function parseRawTextToJSON(rawText) {
 
     const finalData = data.map((block, index) => {
         const qTexts = block.question.join(' ');
+        const qNum = block.questionNumber || (index + 1);
+
+        if (!block.answer && answerKey[qNum] && block.options.some(opt => opt[0] === answerKey[qNum])) {
+            block.answer = answerKey[qNum];
+        }
         
         if (!block.answer) {
             for (let i = 0; i < block.options.length; i++) {
@@ -186,8 +252,11 @@ function shuffleArray(array) {
     }
 }
 
-function processAndShuffleQuizData(data) {
+function processAndShuffleQuizData(data, shouldRandomize = true) {
     const shuffledData = JSON.parse(JSON.stringify(data));
+    if (!shouldRandomize) {
+        return shuffledData;
+    }
     
     // Shuffle overall questions
     shuffleArray(shuffledData);

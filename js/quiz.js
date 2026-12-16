@@ -8,7 +8,7 @@ function reviewQuiz() {
 }
 
 function initQuiz(data) {
-    state.quizData = processAndShuffleQuizData(data);
+    state.quizData = processAndShuffleQuizData(data, state.randomize);
     state.currentQuestionIndex = 0;
     state.score = 0;
     state.isReviewMode = false;

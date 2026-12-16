@@ -81,13 +81,14 @@ function handleSearchQuiz() {
     const query = elements.searchQuizInput.value.toLowerCase();
     if (!elements.savedQuizzesList) return;
     
-    const buttons = elements.savedQuizzesList.querySelectorAll('button');
-    buttons.forEach(btn => {
-        const text = btn.textContent.toLowerCase();
+    const items = elements.savedQuizzesList.querySelectorAll('.saved-quiz-item');
+    items.forEach(item => {
+        const btn = item.querySelector('.saved-quiz-btn');
+        const text = (btn ? btn.textContent : item.textContent).toLowerCase();
         if (text.includes(query)) {
-            btn.style.display = 'flex';
+            item.style.display = 'flex';
         } else {
-            btn.style.display = 'none';
+            item.style.display = 'none';
         }
     });
 }
@@ -119,6 +120,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if(elements.authToggleLink) elements.authToggleLink.addEventListener('click', toggleAuthForm);
     if(elements.guestBtn) elements.guestBtn.addEventListener('click', continueAsGuest);
     if(elements.themeSelector) elements.themeSelector.addEventListener('change', handleThemeChange);
+    if(elements.randomizeToggle) {
+        state.randomize = elements.randomizeToggle.checked;
+        elements.randomizeToggle.addEventListener('change', (e) => {
+            state.randomize = e.target.checked;
+        });
+    }
     
     // Password Management Listeners
     if(elements.forgotPasswordLink) {

@@ -72,6 +72,7 @@ const elements = {
     searchQuizInput: document.getElementById('search-quiz-input'),
     appSidebar: document.getElementById('app-sidebar'),
     mobileSidebarToggle: document.getElementById('mobile-sidebar-toggle'),
+    randomizeToggle: document.getElementById('randomize-toggle'),
 
     // New Modals & Elements
     toastContainer: document.getElementById('toast-container'),
@@ -79,6 +80,7 @@ const elements = {
     savePromptModal: document.getElementById('save-prompt-modal'),
     saveQuizNameInput: document.getElementById('save-quiz-name-input'),
     confirmSaveBtn: document.getElementById('confirm-save-btn'),
+    discardSaveBtn: document.getElementById('discard-save-btn'),
     cancelSaveBtn: document.getElementById('cancel-save-btn'),
 
     authRequiredModal: document.getElementById('auth-required-modal'),
@@ -93,7 +95,12 @@ const elements = {
     
     discardPromptModal: document.getElementById('discard-prompt-modal'),
     confirmDiscardBtn: document.getElementById('confirm-discard-btn'),
-    cancelDiscardBtn: document.getElementById('cancel-discard-btn')
+    cancelDiscardBtn: document.getElementById('cancel-discard-btn'),
+
+    deleteQuizModal: document.getElementById('delete-quiz-modal'),
+    deleteQuizSubtitle: document.getElementById('delete-quiz-subtitle'),
+    confirmDeleteQuizBtn: document.getElementById('confirm-delete-quiz-btn'),
+    cancelDeleteQuizBtn: document.getElementById('cancel-delete-quiz-btn')
 };
 
 // Application State
@@ -105,5 +112,6 @@ let state = {
     highlightMode: false,
     isReviewMode: false,
     hasSaved: false,
+    randomize: true,
     user: null // Firebase user
 };

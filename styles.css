@@ -179,7 +179,14 @@ body {
     gap: 0.25rem;
 }
 
-.saved-quizzes-list button {
+.saved-quiz-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    width: 100%;
+}
+
+.saved-quizzes-list .saved-quiz-btn {
     background: transparent;
     border: none;
     color: var(--text-main);
@@ -192,11 +199,40 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    width: 100%;
+    flex: 1;
+    min-width: 0;
 }
 
-.saved-quizzes-list button:hover {
+.saved-quizzes-list .saved-quiz-btn:hover {
     background-color: var(--option-hover);
+}
+
+.saved-quiz-name {
+    overflow-wrap: anywhere;
+}
+
+.saved-quiz-date {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.delete-quiz-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 0.45rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: color 0.2s, background-color 0.2s;
+}
+
+.delete-quiz-btn:hover {
+    color: var(--incorrect-border);
+    background-color: var(--incorrect-bg);
 }
 
 .sidebar-bottom {
@@ -225,6 +261,63 @@ body {
 
 .sidebar-theme {
     margin-top: 1rem;
+}
+
+.sidebar-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.sidebar-toggle-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 38px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    inset: 0;
+    background-color: var(--border-color);
+    border-radius: 9999px;
+    transition: background-color 0.2s ease;
+}
+
+.toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    left: 3px;
+    top: 3px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+    background-color: var(--primary);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+    transform: translateX(18px);
 }
 
 /* Main Content Area */

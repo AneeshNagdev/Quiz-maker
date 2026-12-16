@@ -1,23 +1,36 @@
 // Firestore Database Logic
 
-function showSavePrompt(promptMsg, suggestedName) {
+const SAVE_PROMPT_DISCARD = Symbol('discard');
+
+function showSavePrompt(promptMsg, suggestedName, allowDiscard = false) {
     return new Promise((resolve) => {
         if (!elements.savePromptModal) return resolve(null);
         
         document.getElementById('save-prompt-subtitle').textContent = promptMsg;
         elements.saveQuizNameInput.value = suggestedName;
+        if (elements.discardSaveBtn) {
+            elements.discardSaveBtn.classList.toggle('hidden', !allowDiscard);
+        }
         elements.savePromptModal.classList.remove('hidden');
         elements.saveQuizNameInput.focus();
 
         const cleanup = () => {
             elements.confirmSaveBtn.removeEventListener('click', onConfirm);
             elements.cancelSaveBtn.removeEventListener('click', onCancel);
+            if (elements.discardSaveBtn) {
+                elements.discardSaveBtn.removeEventListener('click', onDiscard);
+            }
             elements.savePromptModal.classList.add('hidden');
         };
 
         const onConfirm = () => {
             cleanup();
             resolve(elements.saveQuizNameInput.value.trim() || suggestedName);
+        };
+
+        const onDiscard = () => {
+            cleanup();
+            resolve(SAVE_PROMPT_DISCARD);
         };
 
         const onCancel = () => {
@@ -27,6 +40,9 @@ function showSavePrompt(promptMsg, suggestedName) {
 
         elements.confirmSaveBtn.addEventListener('click', onConfirm);
         elements.cancelSaveBtn.addEventListener('click', onCancel);
+        if (elements.discardSaveBtn && allowDiscard) {
+            elements.discardSaveBtn.addEventListener('click', onDiscard);
+        }
     });
 }
 
@@ -57,7 +73,8 @@ async function saveQuizToCloud(isAutoSave = false) {
             ? "You are starting a new quiz. Enter a name to save your current progress first:"
             : "Enter a name for this quiz:";
             
-        const quizName = await showSavePrompt(promptMsg, suggestedName);
+        const quizName = await showSavePrompt(promptMsg, suggestedName, isAutoSave);
+        if (quizName === SAVE_PROMPT_DISCARD) return 'discard';
         if (quizName === null) return null; // User cancelled
 
         if (elements.saveCloudBtn) {
@@ -127,21 +144,64 @@ function loadUserQuizzes() {
             
             snapshot.forEach(doc => {
                 const quiz = doc.data({ serverTimestamps: 'estimate' });
-                const btn = document.createElement('button');
-                btn.className = 'btn secondary-btn w-full mt-2 text-left';
-                
+                const quizName = quiz.name || 'Saved Quiz';
                 const dateStr = quiz.timestamp ? quiz.timestamp.toDate().toLocaleDateString() : 'Unknown date';
-                
-                btn.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span>${quiz.name || 'Saved Quiz'}</span>
-                        <span style="font-size: 0.8rem; opacity: 0.7;">${dateStr}</span>
-                    </div>
-                `;
-                
+
+                const item = document.createElement('div');
+                item.className = 'saved-quiz-item mt-2';
+
+                const btn = document.createElement('button');
+                btn.className = 'btn secondary-btn text-left saved-quiz-btn';
+
+                const content = document.createElement('div');
+                content.style.display = 'flex';
+                content.style.justifyContent = 'space-between';
+                content.style.alignItems = 'center';
+                content.style.width = '100%';
+                content.style.gap = '0.5rem';
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'saved-quiz-name';
+                nameSpan.textContent = quizName;
+
+                const dateSpan = document.createElement('span');
+                dateSpan.className = 'saved-quiz-date';
+                dateSpan.style.fontSize = '0.8rem';
+                dateSpan.style.opacity = '0.7';
+                dateSpan.textContent = dateStr;
+
+                content.appendChild(nameSpan);
+                content.appendChild(dateSpan);
+                btn.appendChild(content);
                 btn.onclick = () => loadQuizFromCloud(quiz.data);
-                elements.savedQuizzesList.appendChild(btn);
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.className = 'delete-quiz-btn';
+                deleteBtn.title = 'Delete quiz';
+                deleteBtn.setAttribute('aria-label', `Delete ${quizName}`);
+                deleteBtn.innerHTML = `
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                    </svg>
+                `;
+                deleteBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    deleteQuizFromCloud(doc.id, quizName);
+                };
+
+                item.appendChild(btn);
+                item.appendChild(deleteBtn);
+                elements.savedQuizzesList.appendChild(item);
             });
+
+            if (typeof handleSearchQuiz === 'function' && elements.searchQuizInput && elements.searchQuizInput.value) {
+                handleSearchQuiz();
+            }
         }, (error) => {
             console.error("Error loading quizzes:", error);
             elements.savedQuizzesList.innerHTML = '<p class="text-sm" style="color:var(--incorrect-border)">Error loading quizzes.</p>';
@@ -190,5 +250,68 @@ function loadQuizFromCloud(jsonString) {
     } catch (e) {
         console.error("Error parsing cloud quiz data:", e);
         showError("Corrupt quiz data found in cloud.");
+    }
+}
+
+function showDeleteQuizPrompt(quizName) {
+    return new Promise((resolve) => {
+        if (!elements.deleteQuizModal || !elements.confirmDeleteQuizBtn || !elements.cancelDeleteQuizBtn) {
+            return resolve(false);
+        }
+
+        if (elements.deleteQuizSubtitle) {
+            elements.deleteQuizSubtitle.textContent = `Are you sure you want to delete "${quizName || 'this quiz'}"?`;
+        }
+        elements.deleteQuizModal.classList.remove('hidden');
+
+        const cleanup = () => {
+            elements.confirmDeleteQuizBtn.removeEventListener('click', onConfirm);
+            elements.cancelDeleteQuizBtn.removeEventListener('click', onCancel);
+            elements.deleteQuizModal.removeEventListener('click', onBackdropClick);
+            document.removeEventListener('keydown', onKeyDown);
+            elements.deleteQuizModal.classList.add('hidden');
+        };
+
+        const onConfirm = () => {
+            cleanup();
+            resolve(true);
+        };
+
+        const onCancel = () => {
+            cleanup();
+            resolve(false);
+        };
+
+        const onBackdropClick = (e) => {
+            if (e.target === elements.deleteQuizModal) {
+                onCancel();
+            }
+        };
+
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                onCancel();
+            }
+        };
+
+        elements.confirmDeleteQuizBtn.addEventListener('click', onConfirm);
+        elements.cancelDeleteQuizBtn.addEventListener('click', onCancel);
+        elements.deleteQuizModal.addEventListener('click', onBackdropClick);
+        document.addEventListener('keydown', onKeyDown);
+    });
+}
+
+async function deleteQuizFromCloud(docId, quizName) {
+    if (!state.user || !docId) return;
+
+    const confirmed = await showDeleteQuizPrompt(quizName);
+    if (!confirmed) return;
+
+    try {
+        await db.collection('users').doc(state.user.uid).collection('quizzes').doc(docId).delete();
+        showToast("Quiz deleted.", "success");
+    } catch (error) {
+        console.error("Error deleting quiz:", error);
+        showToast("Failed to delete quiz.", "error");
     }
 }

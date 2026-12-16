@@ -188,6 +188,13 @@
                         <span id="user-name" class="user-name"></span>
                     </div>
                 </div>
+                <label class="sidebar-toggle-row" for="randomize-toggle">
+                    <span class="sidebar-toggle-label">Randomize</span>
+                    <span class="toggle-switch">
+                        <input type="checkbox" id="randomize-toggle" checked>
+                        <span class="toggle-slider"></span>
+                    </span>
+                </label>
                 <div class="theme-selector-wrapper sidebar-theme">
                     <select id="theme-selector" class="theme-select w-full">
                         <option value="light">Warm Light</option>
@@ -404,6 +411,8 @@
                 <input type="text" id="save-quiz-name-input" class="w-full" placeholder="Quiz Name">
             </div>
             <button type="button" class="btn primary-btn w-full mt-4" id="confirm-save-btn">Save</button>
+            <button type="button" class="btn primary-btn w-full mt-2 hidden" id="discard-save-btn"
+                style="background-color: var(--incorrect-border);">Discard</button>
             <button type="button" class="btn secondary-btn w-full mt-2" id="cancel-save-btn">Cancel</button>
         </div>
     </div>
@@ -448,6 +457,17 @@
             <button id="confirm-discard-btn" class="btn primary-btn w-full mt-4"
                 style="background-color: var(--incorrect-border);">Discard Progress</button>
             <button id="cancel-discard-btn" class="btn secondary-btn w-full mt-2">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Delete Quiz Modal -->
+    <div id="delete-quiz-modal" class="modal-overlay hidden">
+        <div class="modal-content auth-box text-center">
+            <h2>Delete Quiz</h2>
+            <p id="delete-quiz-subtitle" class="mt-2 text-muted">Are you sure you want to delete this quiz?</p>
+            <button type="button" id="confirm-delete-quiz-btn" class="btn primary-btn w-full mt-4"
+                style="background-color: var(--incorrect-border);">Delete Quiz</button>
+            <button type="button" id="cancel-delete-quiz-btn" class="btn secondary-btn w-full mt-2">Cancel</button>
         </div>
     </div>
 
