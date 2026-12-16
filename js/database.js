@@ -59,8 +59,8 @@ async function saveQuizToCloud(isAutoSave = false) {
     if (!state.quizData || state.quizData.length === 0) return false;
 
     try {
-        let suggestedName = `Quiz ${new Date().toLocaleDateString()}`;
-        if (state.quizData.length > 0 && state.quizData[0].question) {
+        let suggestedName = state.currentCloudQuizName || `Quiz ${new Date().toLocaleDateString()}`;
+        if (!state.currentCloudQuizName && state.quizData.length > 0 && state.quizData[0].question) {
             // Try to extract a meaningful topic from the first question
             const firstQ = state.quizData[0].question;
             const words = firstQ.split(' ').slice(0, 4).join(' ').replace(/[^a-zA-Z0-9 ]/g, "");
@@ -69,24 +69,62 @@ async function saveQuizToCloud(isAutoSave = false) {
             }
         }
 
-        const promptMsg = isAutoSave 
-            ? "You are starting a new quiz. Enter a name to save your current progress first:"
-            : "Enter a name for this quiz:";
-            
-        const quizName = await showSavePrompt(promptMsg, suggestedName, isAutoSave);
-        if (quizName === SAVE_PROMPT_DISCARD) return 'discard';
-        if (quizName === null) return null; // User cancelled
+        let quizName = state.currentCloudQuizName || suggestedName;
+        if (!state.currentCloudQuizId || isAutoSave) {
+            const promptMsg = isAutoSave 
+                ? "You are starting a new quiz. Enter a name to save your current progress first:"
+                : "Enter a name for this quiz:";
+                
+            quizName = await showSavePrompt(promptMsg, suggestedName, isAutoSave);
+            if (quizName === SAVE_PROMPT_DISCARD) return 'discard';
+            if (quizName === null) return null; // User cancelled
+        }
 
         if (elements.saveCloudBtn) {
             elements.saveCloudBtn.textContent = 'Saving...';
             elements.saveCloudBtn.disabled = true;
         }
 
-        const docRef = await db.collection('users').doc(state.user.uid).collection('quizzes').add({
-            name: quizName || suggestedName,
-            data: JSON.stringify(state.quizData),
-            timestamp: firebase.firestore.FieldValue.serverTimestamp()
-        });
+        const quizzesRef = db.collection('users').doc(state.user.uid).collection('quizzes');
+        const finalName = quizName || suggestedName;
+        let attemptsToSave = state.attempts || 0;
+
+        if (state.currentCloudQuizId) {
+            const existingDocRef = quizzesRef.doc(state.currentCloudQuizId);
+            const existingSnap = await existingDocRef.get();
+            if (existingSnap.exists) {
+                const existingAttempts = typeof existingSnap.data().attempts === 'number' ? existingSnap.data().attempts : 0;
+                attemptsToSave = Math.max(existingAttempts, attemptsToSave);
+                await existingDocRef.update({
+                    name: finalName,
+                    data: JSON.stringify(state.quizData),
+                    attempts: attemptsToSave,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            } else {
+                const docRef = await quizzesRef.add({
+                    name: finalName,
+                    data: JSON.stringify(state.quizData),
+                    attempts: attemptsToSave,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                state.currentCloudQuizId = docRef.id;
+            }
+        } else {
+            const docRef = await quizzesRef.add({
+                name: finalName,
+                data: JSON.stringify(state.quizData),
+                attempts: attemptsToSave,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            state.currentCloudQuizId = docRef.id;
+        }
+
+        state.currentCloudQuizName = finalName;
+        state.attempts = attemptsToSave;
+        if (elements.attemptsCountVal) {
+            elements.attemptsCountVal.textContent = state.attempts;
+        }
 
         if (elements.saveCloudBtn) elements.saveCloudBtn.textContent = 'Saved!';
         
@@ -173,7 +211,7 @@ function loadUserQuizzes() {
                 content.appendChild(nameSpan);
                 content.appendChild(dateSpan);
                 btn.appendChild(content);
-                btn.onclick = () => loadQuizFromCloud(quiz.data);
+                btn.onclick = () => loadQuizFromCloud(quiz.data, doc.id, quiz);
 
                 const deleteBtn = document.createElement('button');
                 deleteBtn.type = 'button';
@@ -208,7 +246,7 @@ function loadUserQuizzes() {
         });
 }
 
-function loadQuizFromCloud(jsonString) {
+function loadQuizFromCloud(jsonString, docId = null, quizMeta = null) {
     try {
         const data = JSON.parse(jsonString);
         state.originalData = typeof resetQuizQuestions === 'function' ? resetQuizQuestions(data) : JSON.parse(JSON.stringify(data));
@@ -220,6 +258,13 @@ function loadQuizFromCloud(jsonString) {
         state.score = data.filter(q => q.isCorrect).length;
         state.isReviewMode = false;
         state.hasSaved = true;
+        state.currentCloudQuizId = docId;
+        state.currentCloudQuizName = quizMeta && quizMeta.name ? quizMeta.name : null;
+
+        const isCompleted = Array.isArray(data) && data.length > 0 && data.every(q => q.userAnswer);
+        const savedAttempts = quizMeta && typeof quizMeta.attempts === 'number' ? quizMeta.attempts : 0;
+        state.attempts = savedAttempts > 0 ? savedAttempts : (isCompleted ? 1 : 0);
+        state.attemptCountedForRun = isCompleted;
         
         // Rebuild grid
         elements.questionGrid.innerHTML = '';
@@ -309,6 +354,11 @@ async function deleteQuizFromCloud(docId, quizName) {
 
     try {
         await db.collection('users').doc(state.user.uid).collection('quizzes').doc(docId).delete();
+        if (state.currentCloudQuizId === docId) {
+            state.currentCloudQuizId = null;
+            state.currentCloudQuizName = null;
+            state.hasSaved = false;
+        }
         showToast("Quiz deleted.", "success");
     } catch (error) {
         console.error("Error deleting quiz:", error);

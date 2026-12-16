@@ -27,6 +27,7 @@ function initQuiz(data) {
     state.score = 0;
     state.hasAnswered = false;
     state.isReviewMode = false;
+    state.attemptCountedForRun = false;
     
     elements.questionGrid.innerHTML = '';
     elements.questionGrid.scrollTop = 0;
@@ -237,6 +238,14 @@ function handleNextQuestion() {
 function showResults() {
     switchView('results');
     elements.scoreContainer.classList.add('hidden');
+
+    if (!state.attemptCountedForRun) {
+        state.attempts = (state.attempts || 0) + 1;
+        state.attemptCountedForRun = true;
+    }
+    if (elements.attemptsCountVal) {
+        elements.attemptsCountVal.textContent = state.attempts;
+    }
     
     const total = state.quizData.length;
     elements.finalScoreVal.textContent = state.score;

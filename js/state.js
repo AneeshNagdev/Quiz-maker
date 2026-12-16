@@ -25,6 +25,7 @@ const elements = {
     finalScoreVal: document.getElementById('final-score-val'),
     finalScoreTotal: document.getElementById('final-score-total'),
     resultsMessage: document.getElementById('results-message'),
+    attemptsCountVal: document.getElementById('attempts-count-val'),
     restartBtn: document.getElementById('restart-btn'),
     quizRestartBtn: document.getElementById('quiz-restart-btn'),
     uploadAnotherBtn: document.getElementById('upload-another-btn'),
@@ -114,5 +115,9 @@ let state = {
     isReviewMode: false,
     hasSaved: false,
     randomize: true,
+    attempts: 0,
+    attemptCountedForRun: false,
+    currentCloudQuizId: null,
+    currentCloudQuizName: null,
     user: null // Firebase user
 };

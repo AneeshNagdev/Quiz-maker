@@ -10,6 +10,10 @@ function handleFileUpload(event) {
             if (validateQuizData(data)) {
                 state.originalData = data;
                 state.hasSaved = false;
+                state.attempts = 0;
+                state.attemptCountedForRun = false;
+                state.currentCloudQuizId = null;
+                state.currentCloudQuizName = null;
                 initQuiz(data);
             } else {
                 showError("Invalid JSON structure. Please ensure it matches the schema.");
@@ -33,6 +37,10 @@ function handleGenerateText() {
         elements.rawTextInput.value = '';
         state.originalData = data;
         state.hasSaved = false;
+        state.attempts = 0;
+        state.attemptCountedForRun = false;
+        state.currentCloudQuizId = null;
+        state.currentCloudQuizName = null;
         initQuiz(data);
     } catch (e) {
         showError(e.message);
@@ -65,6 +73,10 @@ function executeNewQuizReset() {
     state.currentQuestionIndex = 0;
     state.score = 0;
     state.hasSaved = false;
+    state.attempts = 0;
+    state.attemptCountedForRun = false;
+    state.currentCloudQuizId = null;
+    state.currentCloudQuizName = null;
     
     if (elements.fileInput) elements.fileInput.value = '';
     if (elements.scoreContainer) elements.scoreContainer.classList.add('hidden');
