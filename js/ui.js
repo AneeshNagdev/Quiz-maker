@@ -46,12 +46,25 @@ function toggleAuthForm(e) {
     }
 }
 
-function handleThemeChange(e) {
-    const theme = e.target.value;
-    document.body.className = ''; // reset
-    if (theme !== 'light') {
-        document.body.classList.add(`theme-${theme}`);
+function applyTheme(theme) {
+    const validThemes = ['light', 'dark', 'forest', 'midnight'];
+    const resolvedTheme = validThemes.includes(theme) ? theme : 'light';
+    document.body.className = '';
+    if (resolvedTheme !== 'light') {
+        document.body.classList.add(`theme-${resolvedTheme}`);
     }
+    if (elements.themeSelector) {
+        elements.themeSelector.value = resolvedTheme;
+    }
+    try {
+        localStorage.setItem('quizMaker_theme', resolvedTheme);
+    } catch (err) {
+        console.warn('Unable to save theme preference:', err);
+    }
+}
+
+function handleThemeChange(e) {
+    applyTheme(e.target.value);
 }
 
 const motivationalQuotes = [

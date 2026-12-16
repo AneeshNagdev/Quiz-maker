@@ -134,11 +134,31 @@ document.addEventListener('DOMContentLoaded', () => {
     if(elements.signinForm) elements.signinForm.addEventListener('submit', handleEmailSignIn);
     if(elements.authToggleLink) elements.authToggleLink.addEventListener('click', toggleAuthForm);
     if(elements.guestBtn) elements.guestBtn.addEventListener('click', continueAsGuest);
-    if(elements.themeSelector) elements.themeSelector.addEventListener('change', handleThemeChange);
+    if(elements.themeSelector) {
+        try {
+            const savedTheme = localStorage.getItem('quizMaker_theme');
+            if (savedTheme) applyTheme(savedTheme);
+        } catch (err) {
+            console.warn('Unable to load theme preference:', err);
+        }
+        elements.themeSelector.addEventListener('change', handleThemeChange);
+    }
     if(elements.randomizeToggle) {
-        state.randomize = elements.randomizeToggle.checked;
+        let savedRandomize = false;
+        try {
+            savedRandomize = localStorage.getItem('quizMaker_randomize') === 'true';
+        } catch (err) {
+            savedRandomize = false;
+        }
+        state.randomize = savedRandomize;
+        elements.randomizeToggle.checked = savedRandomize;
         elements.randomizeToggle.addEventListener('change', (e) => {
             state.randomize = e.target.checked;
+            try {
+                localStorage.setItem('quizMaker_randomize', String(state.randomize));
+            } catch (err) {
+                console.warn('Unable to save randomize preference:', err);
+            }
         });
     }
     

@@ -116,7 +116,7 @@ let state = {
     isReviewMode: false,
     isRetryIncorrect: false,
     hasSaved: false,
-    randomize: true,
+    randomize: false,
     attempts: 0,
     attemptCountedForRun: false,
     currentCloudQuizId: null,
