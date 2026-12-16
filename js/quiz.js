@@ -140,14 +140,8 @@ function renderQuestion() {
     elements.prevBtn.classList.toggle('hidden', state.currentQuestionIndex === 0);
     elements.nextBtn.classList.remove('hidden');
     
-    if (state.quizData.every(q => q.userAnswer)) {
-        if (state.currentQuestionIndex === state.quizData.length - 1) {
-            elements.nextBtn.textContent = 'View Results';
-        } else {
-            elements.nextBtn.textContent = 'Next';
-        }
-    } else if (state.currentQuestionIndex === state.quizData.length - 1) {
-        elements.nextBtn.textContent = 'Back to Start';
+    if (state.currentQuestionIndex === state.quizData.length - 1) {
+        elements.nextBtn.textContent = state.quizData.every(q => q.userAnswer) ? 'View Results' : 'Submit';
     } else {
         elements.nextBtn.textContent = 'Next';
     }
@@ -198,12 +192,10 @@ function handleOptionClick(selectedId, selectedBtn) {
 
     elements.explanationContainer.classList.add('hidden');
     
-    if (state.quizData.every(q => q.userAnswer)) {
-        if (state.currentQuestionIndex === state.quizData.length - 1) {
-            elements.nextBtn.textContent = 'View Results';
-        } else {
-            elements.nextBtn.textContent = 'Next';
-        }
+    if (state.currentQuestionIndex === state.quizData.length - 1) {
+        elements.nextBtn.textContent = state.quizData.every(q => q.userAnswer) ? 'View Results' : 'Submit';
+    } else {
+        elements.nextBtn.textContent = 'Next';
     }
 }
 
@@ -215,25 +207,31 @@ function handlePrevQuestion() {
     }
 }
 
+function submitQuiz() {
+    state.quizData.forEach(q => {
+        if (!q.userAnswer) {
+            q.userAnswer = 'UNANSWERED';
+            q.isCorrect = false;
+        }
+    });
+    state.score = state.quizData.filter(q => q.isCorrect).length;
+    updateScoreDisplay();
+    showResults();
+}
+
 function handleNextQuestion() {
     saveCurrentHighlights();
-    if (state.quizData.every(q => q.userAnswer) && state.currentQuestionIndex === state.quizData.length - 1) {
-        showResults();
+    if (state.currentQuestionIndex === state.quizData.length - 1) {
+        if (state.quizData.every(q => q.userAnswer)) {
+            showResults();
+        } else {
+            submitQuiz();
+        }
         return;
     }
-    
-    if (state.currentQuestionIndex < state.quizData.length - 1) {
-        state.currentQuestionIndex++;
-        renderQuestion();
-    } else {
-        const firstUnanswered = state.quizData.findIndex(q => !q.userAnswer);
-        if (firstUnanswered !== -1) {
-            state.currentQuestionIndex = firstUnanswered;
-            renderQuestion();
-        } else {
-            showResults();
-        }
-    }
+
+    state.currentQuestionIndex++;
+    renderQuestion();
 }
 
 function showResults() {

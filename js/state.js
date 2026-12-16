@@ -28,7 +28,6 @@ const elements = {
     attemptsCountVal: document.getElementById('attempts-count-val'),
     restartBtn: document.getElementById('restart-btn'),
     retryIncorrectBtn: document.getElementById('retry-incorrect-btn'),
-    quizRestartBtn: document.getElementById('quiz-restart-btn'),
     uploadAnotherBtn: document.getElementById('upload-another-btn'),
     themeToggle: document.getElementById('theme-toggle'),
     moonIcon: document.getElementById('moon-icon'),
