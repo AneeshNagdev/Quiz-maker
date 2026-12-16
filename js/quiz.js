@@ -59,6 +59,18 @@ function renderQuestion() {
         }
     });
 
+    const grid = elements.questionGrid;
+    const activeNavBtn = grid.children[state.currentQuestionIndex];
+    if (activeNavBtn && grid.scrollHeight > grid.clientHeight) {
+        const btnTop = activeNavBtn.offsetTop;
+        const btnBottom = btnTop + activeNavBtn.offsetHeight;
+        if (btnTop < grid.scrollTop) {
+            grid.scrollTo({ top: btnTop, behavior: 'smooth' });
+        } else if (btnBottom > grid.scrollTop + grid.clientHeight) {
+            grid.scrollTo({ top: btnBottom - grid.clientHeight, behavior: 'smooth' });
+        }
+    }
+
     elements.qNum.textContent = state.currentQuestionIndex + 1;
     elements.questionText.innerHTML = qData.questionHtml || qData.question;
     
