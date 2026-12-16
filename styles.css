@@ -356,11 +356,11 @@ body {
     transition: transform 0.2s ease;
 }
 
-.toggle-switch input:checked + .toggle-slider {
+.toggle-switch input:checked+.toggle-slider {
     background-color: var(--primary);
 }
 
-.toggle-switch input:checked + .toggle-slider::before {
+.toggle-switch input:checked+.toggle-slider::before {
     transform: translateX(18px);
 }
 
@@ -382,7 +382,7 @@ body {
     align-items: center;
 }
 
-.main-scrollable > .view {
+.main-scrollable>.view {
     width: 100%;
     max-width: 900px;
 }
@@ -416,7 +416,7 @@ body {
     .app-layout {
         position: relative;
     }
-    
+
     .app-sidebar {
         position: absolute;
         left: -260px;
@@ -424,15 +424,15 @@ body {
         z-index: 100;
         box-shadow: var(--shadow-lg);
     }
-    
+
     .app-sidebar.sidebar-open {
         transform: translateX(260px);
     }
-    
+
     .mobile-only {
         display: flex;
     }
-    
+
     .main-scrollable {
         padding: 1rem;
     }
@@ -827,7 +827,7 @@ body.dark-mode .quiz-highlight {
     }
 
     .quiz-sidebar-container {
-        width: 196px;
+        width: 225px;
         flex-shrink: 0;
     }
 }
@@ -1380,11 +1380,25 @@ body.dark-mode .quiz-highlight {
 }
 
 @keyframes slideInRight {
-    from { transform: translateX(120%); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
+    from {
+        transform: translateX(120%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
 }
 
 @keyframes fadeOutRight {
-    from { transform: translateX(0); opacity: 1; }
-    to { transform: translateX(120%); opacity: 0; }
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateX(120%);
+        opacity: 0;
+    }
 }
