@@ -216,11 +216,11 @@ body {
     white-space: nowrap;
 }
 
-.delete-quiz-btn {
+.quiz-menu-btn {
     background: transparent;
     border: none;
     color: var(--text-muted);
-    padding: 0.45rem;
+    padding: 0.4rem;
     border-radius: var(--radius-sm);
     cursor: pointer;
     display: inline-flex;
@@ -230,8 +230,52 @@ body {
     transition: color 0.2s, background-color 0.2s;
 }
 
-.delete-quiz-btn:hover {
+.quiz-menu-btn:hover,
+.quiz-menu-btn.active {
+    color: var(--text-main);
+    background-color: var(--option-hover);
+}
+
+.quiz-context-menu {
+    position: fixed;
+    z-index: 9998;
+    min-width: 150px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+    padding: 0.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.quiz-context-menu-item {
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    text-align: left;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.quiz-context-menu-item:hover {
+    background-color: var(--option-hover);
+}
+
+.quiz-context-menu-item.danger {
     color: var(--incorrect-border);
+}
+
+.quiz-context-menu-item.danger:hover {
     background-color: var(--incorrect-bg);
 }
 

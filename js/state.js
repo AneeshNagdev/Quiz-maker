@@ -103,7 +103,16 @@ const elements = {
     deleteQuizModal: document.getElementById('delete-quiz-modal'),
     deleteQuizSubtitle: document.getElementById('delete-quiz-subtitle'),
     confirmDeleteQuizBtn: document.getElementById('confirm-delete-quiz-btn'),
-    cancelDeleteQuizBtn: document.getElementById('cancel-delete-quiz-btn')
+    cancelDeleteQuizBtn: document.getElementById('cancel-delete-quiz-btn'),
+
+    renameQuizModal: document.getElementById('rename-quiz-modal'),
+    renameQuizInput: document.getElementById('rename-quiz-input'),
+    confirmRenameQuizBtn: document.getElementById('confirm-rename-quiz-btn'),
+    cancelRenameQuizBtn: document.getElementById('cancel-rename-quiz-btn'),
+
+    quizContextMenu: document.getElementById('quiz-context-menu'),
+    quizMenuRenameBtn: document.getElementById('quiz-menu-rename-btn'),
+    quizMenuDeleteBtn: document.getElementById('quiz-menu-delete-btn')
 };
 
 // Application State

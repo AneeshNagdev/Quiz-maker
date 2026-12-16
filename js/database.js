@@ -156,6 +156,7 @@ let quizzesUnsubscribe = null;
 
 function loadUserQuizzes() {
     if (!state.user) {
+        closeQuizContextMenu();
         if (quizzesUnsubscribe) {
             quizzesUnsubscribe();
             quizzesUnsubscribe = null;
@@ -178,6 +179,7 @@ function loadUserQuizzes() {
                 return;
             }
 
+            closeQuizContextMenu();
             elements.savedQuizzesList.innerHTML = '';
             
             snapshot.forEach(doc => {
@@ -213,27 +215,25 @@ function loadUserQuizzes() {
                 btn.appendChild(content);
                 btn.onclick = () => loadQuizFromCloud(quiz.data, doc.id, quiz);
 
-                const deleteBtn = document.createElement('button');
-                deleteBtn.type = 'button';
-                deleteBtn.className = 'delete-quiz-btn';
-                deleteBtn.title = 'Delete quiz';
-                deleteBtn.setAttribute('aria-label', `Delete ${quizName}`);
-                deleteBtn.innerHTML = `
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="3 6 5 6 21 6"></polyline>
-                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                        <line x1="10" y1="11" x2="10" y2="17"></line>
-                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                const menuBtn = document.createElement('button');
+                menuBtn.type = 'button';
+                menuBtn.className = 'quiz-menu-btn';
+                menuBtn.title = 'Quiz options';
+                menuBtn.setAttribute('aria-label', `Options for ${quizName}`);
+                menuBtn.innerHTML = `
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="5" r="2"></circle>
+                        <circle cx="12" cy="12" r="2"></circle>
+                        <circle cx="12" cy="19" r="2"></circle>
                     </svg>
                 `;
-                deleteBtn.onclick = (e) => {
+                menuBtn.onclick = (e) => {
                     e.stopPropagation();
-                    deleteQuizFromCloud(doc.id, quizName);
+                    openQuizContextMenu(doc.id, quizName, menuBtn);
                 };
 
                 item.appendChild(btn);
-                item.appendChild(deleteBtn);
+                item.appendChild(menuBtn);
                 elements.savedQuizzesList.appendChild(item);
             });
 
@@ -366,3 +366,169 @@ async function deleteQuizFromCloud(docId, quizName) {
         showToast("Failed to delete quiz.", "error");
     }
 }
+
+let activeContextMenuTarget = null;
+let activeContextMenuBtn = null;
+
+function closeQuizContextMenu() {
+    if (elements.quizContextMenu) {
+        elements.quizContextMenu.classList.add('hidden');
+    }
+    if (activeContextMenuBtn) {
+        activeContextMenuBtn.classList.remove('active');
+        activeContextMenuBtn = null;
+    }
+    activeContextMenuTarget = null;
+}
+
+function openQuizContextMenu(docId, quizName, anchorBtn) {
+    if (!elements.quizContextMenu) return;
+
+    if (activeContextMenuBtn === anchorBtn && !elements.quizContextMenu.classList.contains('hidden')) {
+        closeQuizContextMenu();
+        return;
+    }
+
+    closeQuizContextMenu();
+    activeContextMenuTarget = { docId, quizName };
+    activeContextMenuBtn = anchorBtn;
+    anchorBtn.classList.add('active');
+
+    const menu = elements.quizContextMenu;
+    menu.classList.remove('hidden');
+
+    const rect = anchorBtn.getBoundingClientRect();
+    const menuWidth = menu.offsetWidth || 150;
+    const menuHeight = menu.offsetHeight || 88;
+    const padding = 8;
+
+    let left = rect.right + 6;
+    if (left + menuWidth > window.innerWidth - padding) {
+        left = Math.max(padding, rect.right - menuWidth);
+    }
+
+    let top = rect.top;
+    if (top + menuHeight > window.innerHeight - padding) {
+        top = Math.max(padding, rect.bottom - menuHeight);
+    }
+
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+}
+
+function showRenameQuizPrompt(currentName) {
+    return new Promise((resolve) => {
+        if (!elements.renameQuizModal || !elements.renameQuizInput || !elements.confirmRenameQuizBtn || !elements.cancelRenameQuizBtn) {
+            return resolve(null);
+        }
+
+        elements.renameQuizInput.value = currentName || '';
+        elements.renameQuizModal.classList.remove('hidden');
+        elements.renameQuizInput.focus();
+        elements.renameQuizInput.select();
+
+        const cleanup = () => {
+            elements.confirmRenameQuizBtn.removeEventListener('click', onConfirm);
+            elements.cancelRenameQuizBtn.removeEventListener('click', onCancel);
+            elements.renameQuizModal.removeEventListener('click', onBackdropClick);
+            elements.renameQuizInput.removeEventListener('keydown', onInputKeyDown);
+            document.removeEventListener('keydown', onDocKeyDown);
+            elements.renameQuizModal.classList.add('hidden');
+        };
+
+        const onConfirm = () => {
+            const trimmed = elements.renameQuizInput.value.trim();
+            cleanup();
+            resolve(trimmed || null);
+        };
+
+        const onCancel = () => {
+            cleanup();
+            resolve(null);
+        };
+
+        const onBackdropClick = (e) => {
+            if (e.target === elements.renameQuizModal) {
+                onCancel();
+            }
+        };
+
+        const onInputKeyDown = (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                onConfirm();
+            }
+        };
+
+        const onDocKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                onCancel();
+            }
+        };
+
+        elements.confirmRenameQuizBtn.addEventListener('click', onConfirm);
+        elements.cancelRenameQuizBtn.addEventListener('click', onCancel);
+        elements.renameQuizModal.addEventListener('click', onBackdropClick);
+        elements.renameQuizInput.addEventListener('keydown', onInputKeyDown);
+        document.addEventListener('keydown', onDocKeyDown);
+    });
+}
+
+async function renameQuizInCloud(docId, currentName) {
+    if (!state.user || !docId) return;
+
+    const newName = await showRenameQuizPrompt(currentName);
+    if (!newName || newName === currentName) return;
+
+    try {
+        await db.collection('users').doc(state.user.uid).collection('quizzes').doc(docId).update({
+            name: newName
+        });
+        if (state.currentCloudQuizId === docId) {
+            state.currentCloudQuizName = newName;
+        }
+        showToast("Quiz renamed.", "success");
+    } catch (error) {
+        console.error("Error renaming quiz:", error);
+        showToast("Failed to rename quiz.", "error");
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (elements.quizMenuRenameBtn) {
+        elements.quizMenuRenameBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const target = activeContextMenuTarget;
+            closeQuizContextMenu();
+            if (target) renameQuizInCloud(target.docId, target.quizName);
+        });
+    }
+
+    if (elements.quizMenuDeleteBtn) {
+        elements.quizMenuDeleteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const target = activeContextMenuTarget;
+            closeQuizContextMenu();
+            if (target) deleteQuizFromCloud(target.docId, target.quizName);
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        if (elements.quizContextMenu && !elements.quizContextMenu.classList.contains('hidden')) {
+            if (!elements.quizContextMenu.contains(e.target)) {
+                closeQuizContextMenu();
+            }
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && elements.quizContextMenu && !elements.quizContextMenu.classList.contains('hidden')) {
+            closeQuizContextMenu();
+        }
+    });
+
+    const sidebarMiddle = document.querySelector('.sidebar-middle');
+    if (sidebarMiddle) {
+        sidebarMiddle.addEventListener('scroll', closeQuizContextMenu);
+    }
+});
