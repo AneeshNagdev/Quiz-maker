@@ -73,7 +73,9 @@ const elements = {
     newQuizBtn: document.getElementById('new-quiz-btn'),
     searchQuizInput: document.getElementById('search-quiz-input'),
     appSidebar: document.getElementById('app-sidebar'),
+    sidebarBackdrop: document.getElementById('sidebar-backdrop'),
     mobileSidebarToggle: document.getElementById('mobile-sidebar-toggle'),
+    mobileSidebarClose: document.getElementById('mobile-sidebar-close'),
     randomizeToggle: document.getElementById('randomize-toggle'),
 
     // New Modals & Elements

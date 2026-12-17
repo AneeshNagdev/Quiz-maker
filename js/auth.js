@@ -143,6 +143,9 @@ function continueAsGuest(e) {
     e.preventDefault();
     elements.landingView.classList.add('hidden');
     elements.mainApp.classList.remove('hidden');
+    if (!document.querySelector('#main-app .view.active-view')) {
+        switchView('upload');
+    }
 }
 
 // Password Management
@@ -214,6 +217,9 @@ auth.onAuthStateChanged((user) => {
         // Hide landing page, show main app
         elements.landingView.classList.add('hidden');
         elements.mainApp.classList.remove('hidden');
+        if (!document.querySelector('#main-app .view.active-view')) {
+            switchView('upload');
+        }
 
         if (elements.userInfo) elements.userInfo.classList.remove('hidden');
         if (elements.logoutBtn) elements.logoutBtn.classList.remove('hidden');

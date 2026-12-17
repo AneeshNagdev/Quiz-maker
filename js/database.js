@@ -292,6 +292,9 @@ function loadQuizFromCloud(jsonString, docId = null, quizMeta = null) {
         updateScoreDisplay();
         switchView('quiz');
         renderQuestion();
+        if (typeof closeMobileSidebar === 'function') {
+            closeMobileSidebar();
+        }
         
     } catch (e) {
         console.error("Error parsing cloud quiz data:", e);

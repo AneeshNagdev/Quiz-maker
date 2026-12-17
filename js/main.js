@@ -66,6 +66,25 @@ async function handleNewQuiz() {
     executeNewQuizReset();
 }
 
+function openMobileSidebar() {
+    if (elements.appSidebar) elements.appSidebar.classList.add('sidebar-open');
+    if (elements.sidebarBackdrop) elements.sidebarBackdrop.classList.remove('hidden');
+}
+
+function closeMobileSidebar() {
+    if (elements.appSidebar) elements.appSidebar.classList.remove('sidebar-open');
+    if (elements.sidebarBackdrop) elements.sidebarBackdrop.classList.add('hidden');
+}
+
+function toggleMobileSidebar() {
+    if (!elements.appSidebar) return;
+    if (elements.appSidebar.classList.contains('sidebar-open')) {
+        closeMobileSidebar();
+    } else {
+        openMobileSidebar();
+    }
+}
+
 function executeNewQuizReset() {
     // Reset state and return to upload view
     state.quizData = [];
@@ -85,9 +104,7 @@ function executeNewQuizReset() {
     switchView('upload');
     
     // Close mobile sidebar if open
-    if (elements.appSidebar && elements.appSidebar.classList.contains('sidebar-open')) {
-        elements.appSidebar.classList.remove('sidebar-open');
-    }
+    closeMobileSidebar();
 }
 
 function handleSearchQuiz() {
@@ -123,10 +140,32 @@ document.addEventListener('DOMContentLoaded', () => {
     if(elements.newQuizBtn) elements.newQuizBtn.addEventListener('click', handleNewQuiz);
     if(elements.searchQuizInput) elements.searchQuizInput.addEventListener('input', handleSearchQuiz);
     if(elements.mobileSidebarToggle) {
-        elements.mobileSidebarToggle.addEventListener('click', () => {
-            elements.appSidebar.classList.toggle('sidebar-open');
+        elements.mobileSidebarToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleMobileSidebar();
         });
     }
+    if(elements.mobileSidebarClose) {
+        elements.mobileSidebarClose.addEventListener('click', closeMobileSidebar);
+    }
+    if(elements.sidebarBackdrop) {
+        elements.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+    }
+    document.addEventListener('click', (e) => {
+        if (!elements.appSidebar || !elements.appSidebar.classList.contains('sidebar-open')) return;
+        const clickedInsideSidebar = elements.appSidebar.contains(e.target);
+        const clickedToggle = elements.mobileSidebarToggle && elements.mobileSidebarToggle.contains(e.target);
+        const clickedContextMenu = elements.quizContextMenu && elements.quizContextMenu.contains(e.target);
+        const clickedModal = e.target.closest('.modal-overlay');
+        if (!clickedInsideSidebar && !clickedToggle && !clickedContextMenu && !clickedModal) {
+            closeMobileSidebar();
+        }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && elements.appSidebar && elements.appSidebar.classList.contains('sidebar-open')) {
+            closeMobileSidebar();
+        }
+    });
 
     // Landing Page Listeners
     if(elements.signupForm) elements.signupForm.addEventListener('submit', handleEmailSignUp);
